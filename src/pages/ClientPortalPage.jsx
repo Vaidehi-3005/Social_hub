@@ -374,6 +374,16 @@ export default function ClientPortalPage({ onNotify }) {
               Sign out
             </button>
           </div>
+
+          <button
+            type="button"
+            className="portal-mobile-logout-icon"
+            onClick={handleLogout}
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOutIcon size={17} />
+          </button>
         </div>
       </header>
 
@@ -1007,6 +1017,25 @@ export default function ClientPortalPage({ onNotify }) {
             </div>
           )}
         </section>
+
+        <div className="portal-mobile-footer-actions">
+          <button
+            type="button"
+            className="btn portal-password-btn"
+            onClick={() => setPwModalOpen(true)}
+          >
+            <LockIcon size={14} />
+            Change Password
+          </button>
+          <button
+            type="button"
+            className="btn portal-logout-btn"
+            onClick={handleLogout}
+          >
+            <LogOutIcon size={14} />
+            Sign out
+          </button>
+        </div>
       </main>
 
       {pwModalOpen && (
