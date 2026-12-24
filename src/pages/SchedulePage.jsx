@@ -11,6 +11,7 @@ import {
   updateEvent,
 } from '../api';
 import { extractErrorMessage } from '../api/client';
+import CampaignDayBanner from '../components/CampaignDayBanner';
 import CampaignModal from '../components/CampaignModal';
 import ConfirmModal from '../components/ConfirmModal';
 import EventModal from '../components/EventModal';
@@ -31,6 +32,11 @@ import {
   STATUS_LABELS,
   getEventCardHeading,
 } from '../utils/constants';
+import {
+  buildCampaignDateMap,
+  buildCampaignHoverTitle,
+  getCampaignsForDate,
+} from '../utils/campaignUtils';
 import {
   buildDateRangeGrid,
   formatDateRange,
@@ -174,6 +180,24 @@ export default function SchedulePage({ onNotify, embedded = false }) {
   const selectedDayEvents = useMemo(
     () => eventsByDate[selectedDate] || [],
     [eventsByDate, selectedDate]
+  );
+
+  const campaignDateMap = useMemo(
+    () =>
+      buildCampaignDateMap(
+        campaigns,
+        rangeCells.map((c) => c.dateStr),
+        todayStr
+      ),
+    [campaigns, rangeCells, todayStr]
+  );
+
+  const selectedDayCampaigns = useMemo(
+    () =>
+      getCampaignsForDate(campaigns, selectedDate, {
+        isToday: selectedDate === todayStr,
+      }),
+    [campaigns, selectedDate, todayStr]
   );
 
   const pendingOnSelectedDay = useMemo(
@@ -501,6 +525,14 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                     );
                     const dotEvents = dayEvents.slice(0, 3);
                     const hasExtra = dayEvents.length > 3;
+                    const dayCampaigns = campaignDateMap[cell.dateStr] || [];
+                    const hasCampaign = dayCampaigns.length > 0;
+                    const hoverTooltip = hasCampaign
+                      ? buildCampaignHoverTitle(dayCampaigns)
+                      : '';
+                    const shortTooltip = hasCampaign
+                      ? dayCampaigns.map((d) => d.campaign.title).join(' • ')
+                      : '';
 
                     const classes = [
                       'schedule-day-btn',
@@ -509,6 +541,7 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                       isToday ? 'today' : '',
                       isSelected ? 'selected' : '',
                       hasOverdue && !isSelected ? 'has-overdue' : '',
+                      hasCampaign ? 'has-campaign' : '',
                     ]
                       .filter(Boolean)
                       .join(' ');
@@ -519,7 +552,9 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                         type="button"
                         role="gridcell"
                         aria-selected={isSelected}
-                        aria-label={`${formatDayDateShort(cell.dateStr)}${dayEvents.length ? `, ${dayEvents.length} task${dayEvents.length > 1 ? 's' : ''}` : ''}`}
+                        aria-label={`${formatDayDateShort(cell.dateStr)}${dayEvents.length ? `, ${dayEvents.length} task${dayEvents.length > 1 ? 's' : ''}` : ''}${hoverTooltip ? `. ${hoverTooltip}` : ''}`}
+                        title={hoverTooltip || undefined}
+                        data-ad-tip={shortTooltip || undefined}
                         className={classes}
                         disabled={!inRange}
                         onClick={() => handleSelectDate(cell)}
@@ -529,7 +564,11 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                             {getShortMonthName(cell.monthIndex)}
                           </span>
                         )}
-                        <span className="schedule-day-num">{cell.day}</span>
+                        <span
+                          className={`schedule-day-num ${hasCampaign ? 'campaign-underlined' : ''}`}
+                        >
+                          {cell.day}
+                        </span>
                         <span className="schedule-day-dots" aria-hidden="true">
                           {dotEvents.map((ev) => (
                             <span
@@ -567,6 +606,10 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                       {item.label}
                     </span>
                   ))}
+                  <span className="schedule-legend-chip">
+                    <span className="legend-campaign-underline" />
+                    Ad running
+                  </span>
                 </div>
               </aside>
 
@@ -601,6 +644,8 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                 </div>
 
                 <div className="schedule-day-divider" />
+
+                <CampaignDayBanner entries={selectedDayCampaigns} />
 
                 {selectedDayEvents.length === 0 ? (
                   <div className="schedule-empty-day">

@@ -3,6 +3,7 @@ import Modal from './Modal';
 import { EyeIcon, EyeOffIcon, LockIcon } from './Icons';
 import { extractErrorMessage } from '../api/client';
 import { BUSINESS_TYPES } from '../utils/constants';
+import { addDaysToDateStr, getTodayStr } from '../utils/dateUtils';
 
 const OTHER_VALUE = '__OTHER__';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -71,38 +72,61 @@ export default function ClientModal({ initialClient = null, onSave, onClose }) {
   const isEditing = Boolean(initialClient);
   const initialBiz = resolveInitialBusinessType(initialClient?.businessType);
 
-  const [values, setValues] = useState({
-    name: initialClient?.name || '',
-    businessTypeSelect: initialBiz.select,
-    customBusinessType: initialBiz.custom,
-    email: initialClient?.email || '',
-    password: '',
-    startDate: initialClient?.startDate || '',
-    endDate: initialClient?.endDate || '',
-    reelsTarget: initialClient?.reelsTarget ?? 0,
-    postsTarget: initialClient?.postsTarget ?? 0,
+  const [values, setValues] = useState(() => {
+    const today = getTodayStr();
+    return {
+      name: initialClient?.name || '',
+      businessTypeSelect: initialBiz.select,
+      customBusinessType: initialBiz.custom,
+      email: initialClient?.email || '',
+      password: '',
+      startDate: initialClient?.startDate || today,
+      endDate: initialClient?.endDate || addDaysToDateStr(today, 30),
+      reelsTarget: initialClient?.reelsTarget ?? 0,
+      postsTarget: initialClient?.postsTarget ?? 0,
+    };
   });
+  const [endDateManuallyChanged, setEndDateManuallyChanged] = useState(isEditing);
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
 
   function handleChange(field, value) {
-    setValues((prev) => ({
-      ...prev,
-      [field]: value,
-      ...(field === 'businessTypeSelect' && value !== OTHER_VALUE
-        ? { customBusinessType: '' }
-        : {}),
-    }));
+    if (field === 'endDate') {
+      setEndDateManuallyChanged(true);
+    }
+
+    setValues((prev) => {
+      const next = {
+        ...prev,
+        [field]: value,
+        ...(field === 'businessTypeSelect' && value !== OTHER_VALUE
+          ? { customBusinessType: '' }
+          : {}),
+      };
+
+      // When adding a new client, keep end date 30 days after start date
+      // until the admin manually edits the end date (or if it falls before start date).
+      if (field === 'startDate' && value && !isEditing) {
+        if (!endDateManuallyChanged || (prev.endDate && prev.endDate < value)) {
+          next.endDate = addDaysToDateStr(value, 30);
+        }
+      }
+
+      return next;
+    });
     setFieldErrors((prev) => {
       const errorKey =
         field === 'businessTypeSelect' || field === 'customBusinessType'
           ? 'businessType'
           : field;
-      if (!prev[errorKey]) return prev;
+      if (!prev[errorKey] && !(field === 'startDate' && prev.endDate)) return prev;
       const next = { ...prev };
       delete next[errorKey];
+      if (field === 'startDate' && !isEditing) {
+        delete next.endDate;
+      }
       return next;
     });
     if (serverError) setServerError('');

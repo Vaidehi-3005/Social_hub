@@ -3,11 +3,13 @@ import { Link, useOutletContext } from 'react-router-dom';
 import {
   createEvent,
   deleteEvent,
+  fetchAdminCampaigns,
   fetchAdminEvents,
   fetchClients,
   updateEvent,
 } from '../api';
 import { extractErrorMessage } from '../api/client';
+import CampaignDayBanner from '../components/CampaignDayBanner';
 import ConfirmModal from '../components/ConfirmModal';
 import EventModal from '../components/EventModal';
 import Modal from '../components/Modal';
@@ -27,6 +29,11 @@ import {
   STATUS_LABELS,
   getEventCardHeading,
 } from '../utils/constants';
+import {
+  buildCampaignDateMap,
+  buildCampaignHoverTitle,
+  getCampaignsForDate,
+} from '../utils/campaignUtils';
 import {
   buildMonthGrid,
   formatDayDateShort,
@@ -87,6 +94,7 @@ export default function AdminCalendarPage() {
 
   const [clients, setClients] = useState([]);
   const [events, setEvents] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
@@ -110,11 +118,15 @@ export default function AdminCalendarPage() {
         month: monthParam,
         clientId: clientFilter || undefined,
       }),
+      fetchAdminCampaigns({
+        clientId: clientFilter || undefined,
+      }).catch(() => []),
     ])
-      .then(([clientList, eventList]) => {
+      .then(([clientList, eventList, campaignList]) => {
         if (!active) return;
         setClients(Array.isArray(clientList) ? clientList : []);
         setEvents(sortEvents(Array.isArray(eventList) ? eventList : []));
+        setCampaigns(Array.isArray(campaignList) ? campaignList : []);
         setError('');
       })
       .catch((err) => {
@@ -155,6 +167,29 @@ export default function AdminCalendarPage() {
   const selectedDayEvents = useMemo(
     () => eventsByDate[selectedDate] || [],
     [eventsByDate, selectedDate]
+  );
+
+  const campaignDateMap = useMemo(
+    () =>
+      buildCampaignDateMap(
+        campaigns,
+        monthCells.map((c) => c.dateStr),
+        todayStr
+      ),
+    [campaigns, monthCells, todayStr]
+  );
+
+  const todayCampaigns = useMemo(
+    () => getCampaignsForDate(campaigns, todayStr, { isToday: true }),
+    [campaigns, todayStr]
+  );
+
+  const selectedDayCampaigns = useMemo(
+    () =>
+      getCampaignsForDate(campaigns, selectedDate, {
+        isToday: selectedDate === todayStr,
+      }),
+    [campaigns, selectedDate, todayStr]
   );
 
   const pendingOnSelectedDay = useMemo(
@@ -575,6 +610,22 @@ export default function AdminCalendarPage() {
                   );
                   const dotEvents = dayEvents.slice(0, 3);
                   const hasExtra = dayEvents.length > 3;
+                  const dayCampaigns = campaignDateMap[cell.dateStr] || [];
+                  const hasCampaign = dayCampaigns.length > 0;
+                  const hoverTooltip = hasCampaign
+                    ? buildCampaignHoverTitle(dayCampaigns, {
+                        includeClient: true,
+                      })
+                    : '';
+                  const shortTooltip = hasCampaign
+                    ? dayCampaigns
+                        .map((d) =>
+                          d.campaign.clientName
+                            ? `${d.campaign.clientName}: ${d.campaign.title}`
+                            : d.campaign.title
+                        )
+                        .join(' • ')
+                    : '';
 
                   const classes = [
                     'schedule-day-btn',
@@ -582,6 +633,7 @@ export default function AdminCalendarPage() {
                     isToday ? 'today' : '',
                     isSelected ? 'selected' : '',
                     hasOverdue && !isSelected ? 'has-overdue' : '',
+                    hasCampaign ? 'has-campaign' : '',
                   ]
                     .filter(Boolean)
                     .join(' ');
@@ -592,11 +644,17 @@ export default function AdminCalendarPage() {
                       type="button"
                       role="gridcell"
                       aria-selected={isSelected}
-                      aria-label={`${formatDayDateShort(cell.dateStr)}${dayEvents.length ? `, ${dayEvents.length} task${dayEvents.length > 1 ? 's' : ''}` : ''}`}
+                      aria-label={`${formatDayDateShort(cell.dateStr)}${dayEvents.length ? `, ${dayEvents.length} task${dayEvents.length > 1 ? 's' : ''}` : ''}${hoverTooltip ? `. ${hoverTooltip}` : ''}`}
+                      title={hoverTooltip || undefined}
+                      data-ad-tip={shortTooltip || undefined}
                       className={classes}
                       onClick={() => handleSelectDate(cell)}
                     >
-                      <span className="schedule-day-num">{cell.day}</span>
+                      <span
+                        className={`schedule-day-num ${hasCampaign ? 'campaign-underlined' : ''}`}
+                      >
+                        {cell.day}
+                      </span>
                       <span className="schedule-day-dots" aria-hidden="true">
                         {dotEvents.map((ev) => (
                           <span
@@ -631,6 +689,10 @@ export default function AdminCalendarPage() {
                     {item.label}
                   </span>
                 ))}
+                <span className="schedule-legend-chip">
+                  <span className="legend-campaign-underline" />
+                  Ad running
+                </span>
               </div>
             </aside>
 
@@ -664,6 +726,11 @@ export default function AdminCalendarPage() {
               </div>
 
               <div className="schedule-day-divider" />
+
+              <CampaignDayBanner
+                entries={selectedDayCampaigns}
+                includeClient
+              />
 
               {selectedDayEvents.length === 0 ? (
                 <div className="schedule-empty-day">
@@ -759,6 +826,12 @@ export default function AdminCalendarPage() {
                 </div>
               </div>
             </div>
+
+            {todayCampaigns.length > 0 && (
+              <div style={{ padding: '14px 18px 0' }}>
+                <CampaignDayBanner entries={todayCampaigns} includeClient />
+              </div>
+            )}
 
             {filteredMonthTodo.length === 0 ? (
               <div className="tasks-empty">

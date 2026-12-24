@@ -222,6 +222,16 @@ export function isDateInRange(dateStr, startDate, endDate) {
 }
 
 /**
+ * Adds whole days to a YYYY-MM-DD date string using local calendar math (no UTC shift).
+ */
+export function addDaysToDateStr(dateStr, days) {
+  if (!dateStr) return '';
+  const { year, monthIndex, day } = parseDateParts(dateStr);
+  const dt = new Date(year, monthIndex, day + days);
+  return formatDateStr(dt.getFullYear(), dt.getMonth(), dt.getDate());
+}
+
+/**
  * Adds whole months to a YYYY-MM-DD date string with month-end clamping
  * (e.g. 2027-01-31 + 1 month -> 2027-02-28).
  */

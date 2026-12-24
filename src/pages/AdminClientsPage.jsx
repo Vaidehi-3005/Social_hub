@@ -17,7 +17,7 @@ import {
   EditIcon,
   ExternalLinkIcon,
   PlusIcon,
-  RefreshIcon,
+  // RefreshIcon,
   SearchIcon,
   TrashIcon,
 } from '../components/Icons';
@@ -274,6 +274,7 @@ export default function AdminClientsPage() {
                   </Link>
 
                   <div className="admin-client-icon-btns">
+                    {/* Renew button temporarily hidden
                     <button
                       type="button"
                       className="btn-icon"
@@ -283,6 +284,7 @@ export default function AdminClientsPage() {
                     >
                       <RefreshIcon size={14} />
                     </button>
+                    */}
                     <button
                       type="button"
                       className="btn-icon task-action-edit"

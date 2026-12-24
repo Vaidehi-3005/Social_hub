@@ -8,7 +8,7 @@ import {
   CalendarIcon,
   CloseIcon,
   PlusIcon,
-  RefreshIcon,
+  // RefreshIcon,
   SearchIcon,
 } from '../components/Icons';
 import { getEventCardHeading } from '../utils/constants';
@@ -264,6 +264,7 @@ export default function HomePage({ onNotify }) {
 
                   <div className="client-card-footer">
                     <span className="client-card-open-hint">Open calendar →</span>
+                    {/* Renew button temporarily hidden
                     <button
                       type="button"
                       className="btn-card-renew"
@@ -275,6 +276,7 @@ export default function HomePage({ onNotify }) {
                       <RefreshIcon size={13} />
                       Renew
                     </button>
+                    */}
                   </div>
                 </div>
               );

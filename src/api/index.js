@@ -91,6 +91,15 @@ export async function fetchAdminEvents(params = {}) {
   return data;
 }
 
+export async function fetchAdminCampaigns(params = {}) {
+  const query = {};
+  if (params.clientId) query.clientId = params.clientId;
+  const { data } = await api.get('/admin/campaigns', {
+    params: Object.keys(query).length ? query : undefined,
+  });
+  return data;
+}
+
 export async function clientLogin(payload) {
   const { data } = await api.post('/client-auth/login', payload);
   return data;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchClientPortal, updateClientPassword } from '../api';
 import { extractErrorMessage } from '../api/client';
+import CampaignDayBanner from '../components/CampaignDayBanner';
 import Modal from '../components/Modal';
 import {
   clearClientToken,
@@ -11,6 +12,8 @@ import {
 import {
   CalendarIcon,
   ExternalLinkIcon,
+  EyeIcon,
+  EyeOffIcon,
   LockIcon,
   LogOutIcon,
 } from '../components/Icons';
@@ -21,6 +24,11 @@ import {
   STATUS_LABELS,
   getEventCardHeading,
 } from '../utils/constants';
+import {
+  buildCampaignDateMap,
+  buildCampaignHoverTitle,
+  getCampaignsForDate,
+} from '../utils/campaignUtils';
 import {
   buildDateRangeGrid,
   formatDateRange,
@@ -96,6 +104,9 @@ export default function ClientPortalPage({ onNotify }) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [pwError, setPwError] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
 
@@ -186,6 +197,29 @@ export default function ClientPortalPage({ onNotify }) {
     [eventsByDate, selectedDate]
   );
 
+  const campaignDateMap = useMemo(
+    () =>
+      buildCampaignDateMap(
+        campaigns,
+        rangeCells.map((c) => c.dateStr),
+        todayStr
+      ),
+    [campaigns, rangeCells, todayStr]
+  );
+
+  const todayCampaigns = useMemo(
+    () => getCampaignsForDate(campaigns, todayStr, { isToday: true }),
+    [campaigns, todayStr]
+  );
+
+  const selectedDayCampaigns = useMemo(
+    () =>
+      getCampaignsForDate(campaigns, selectedDate, {
+        isToday: selectedDate === todayStr,
+      }),
+    [campaigns, selectedDate, todayStr]
+  );
+
   const statusCounts = useMemo(() => {
     const map = {
       ALL: events.length,
@@ -235,6 +269,9 @@ export default function ClientPortalPage({ onNotify }) {
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
+    setShowCurrentPw(false);
+    setShowNewPw(false);
+    setShowConfirmPw(false);
     setPwError('');
   }
 
@@ -322,7 +359,7 @@ export default function ClientPortalPage({ onNotify }) {
           <div className="portal-topbar-actions">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn portal-password-btn"
               onClick={() => setPwModalOpen(true)}
             >
               <LockIcon size={14} />
@@ -330,7 +367,7 @@ export default function ClientPortalPage({ onNotify }) {
             </button>
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn portal-logout-btn"
               onClick={handleLogout}
             >
               <LogOutIcon size={14} />
@@ -448,6 +485,12 @@ export default function ClientPortalPage({ onNotify }) {
             </span>
           </div>
 
+          {todayCampaigns.length > 0 && (
+            <div style={{ padding: '12px 18px 0' }}>
+              <CampaignDayBanner entries={todayCampaigns} />
+            </div>
+          )}
+
           {todayTodoEvents.length === 0 ? (
             <div className="todo-empty">
               No pending items scheduled for today.
@@ -536,6 +579,14 @@ export default function ClientPortalPage({ onNotify }) {
                 );
                 const dotEvents = dayEvents.slice(0, 3);
                 const hasExtra = dayEvents.length > 3;
+                const dayCampaigns = campaignDateMap[cell.dateStr] || [];
+                const hasCampaign = dayCampaigns.length > 0;
+                const hoverTooltip = hasCampaign
+                  ? buildCampaignHoverTitle(dayCampaigns)
+                  : '';
+                const shortTooltip = hasCampaign
+                  ? dayCampaigns.map((d) => d.campaign.title).join(' • ')
+                  : '';
 
                 const classes = [
                   'schedule-day-btn',
@@ -543,6 +594,7 @@ export default function ClientPortalPage({ onNotify }) {
                   isToday ? 'today' : '',
                   isSelected ? 'selected' : '',
                   hasOverdue && !isSelected ? 'has-overdue' : '',
+                  hasCampaign ? 'has-campaign' : '',
                 ]
                   .filter(Boolean)
                   .join(' ');
@@ -553,6 +605,8 @@ export default function ClientPortalPage({ onNotify }) {
                     type="button"
                     role="gridcell"
                     aria-selected={isSelected}
+                    title={hoverTooltip || undefined}
+                    data-ad-tip={shortTooltip || undefined}
                     className={classes}
                     disabled={!inRange}
                     onClick={() => {
@@ -564,7 +618,11 @@ export default function ClientPortalPage({ onNotify }) {
                         {getShortMonthName(cell.monthIndex)}
                       </span>
                     )}
-                    <span className="schedule-day-num">{cell.day}</span>
+                    <span
+                      className={`schedule-day-num ${hasCampaign ? 'campaign-underlined' : ''}`}
+                    >
+                      {cell.day}
+                    </span>
                     <span className="schedule-day-dots" aria-hidden="true">
                       {dotEvents.map((ev) => (
                         <span
@@ -601,6 +659,10 @@ export default function ClientPortalPage({ onNotify }) {
                   {item.label}
                 </span>
               ))}
+              <span className="schedule-legend-chip">
+                <span className="legend-campaign-underline" />
+                Ad running
+              </span>
             </div>
           </aside>
 
@@ -619,6 +681,8 @@ export default function ClientPortalPage({ onNotify }) {
             </div>
 
             <div className="schedule-day-divider" />
+
+            <CampaignDayBanner entries={selectedDayCampaigns} />
 
             {selectedDayEvents.length === 0 ? (
               <div className="schedule-empty-day">
@@ -982,44 +1046,74 @@ export default function ClientPortalPage({ onNotify }) {
               <label className="form-label" htmlFor="cp-current">
                 Current password
               </label>
-              <input
-                id="cp-current"
-                type="password"
-                autoComplete="current-password"
-                className="form-input"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoFocus
-              />
+              <div className="password-input-wrap">
+                <input
+                  id="cp-current"
+                  type={showCurrentPw ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  className="form-input"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowCurrentPw((v) => !v)}
+                  aria-label={showCurrentPw ? 'Hide password' : 'Show password'}
+                >
+                  {showCurrentPw ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </div>
             </div>
 
             <div className="form-group">
               <label className="form-label" htmlFor="cp-new">
                 New password
               </label>
-              <input
-                id="cp-new"
-                type="password"
-                autoComplete="new-password"
-                className="form-input"
-                placeholder="Min 6 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
+              <div className="password-input-wrap">
+                <input
+                  id="cp-new"
+                  type={showNewPw ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="form-input"
+                  placeholder="Min 6 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowNewPw((v) => !v)}
+                  aria-label={showNewPw ? 'Hide password' : 'Show password'}
+                >
+                  {showNewPw ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </div>
             </div>
 
             <div className="form-group">
               <label className="form-label" htmlFor="cp-confirm">
                 Confirm new password
               </label>
-              <input
-                id="cp-confirm"
-                type="password"
-                autoComplete="new-password"
-                className="form-input"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
+              <div className="password-input-wrap">
+                <input
+                  id="cp-confirm"
+                  type={showConfirmPw ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="form-input"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowConfirmPw((v) => !v)}
+                  aria-label={showConfirmPw ? 'Hide password' : 'Show password'}
+                >
+                  {showConfirmPw ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </div>
             </div>
           </form>
         </Modal>

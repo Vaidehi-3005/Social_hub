@@ -27,7 +27,7 @@ import {
   EditIcon,
   ExternalLinkIcon,
   PlusIcon,
-  RefreshIcon,
+  // RefreshIcon,
   TrashIcon,
 } from '../components/Icons';
 import {
@@ -470,6 +470,7 @@ export default function ClientCalendarPage({ onNotify }) {
               </div>
 
               <div className="calendar-actions">
+                {/* Renew button temporarily hidden
                 <button
                   type="button"
                   className="btn btn-renew"
@@ -478,6 +479,7 @@ export default function ClientCalendarPage({ onNotify }) {
                   <RefreshIcon size={15} />
                   Renew
                 </button>
+                */}
                 <button
                   type="button"
                   className="btn btn-secondary"

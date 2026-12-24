@@ -4577,3 +4577,479 @@ a {
     padding: 22px 18px;
   }
 }
+
+/* =========================================================
+   Campaign Active Date Underlines, Hover Tooltip & Banners
+   ========================================================= */
+
+.schedule-split-card {
+  overflow: visible;
+}
+
+.schedule-mini-cal {
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+}
+
+.schedule-day-num.campaign-underlined {
+  padding-bottom: 1px;
+  border-bottom: 2.5px solid #0e7a6d;
+  font-weight: 700;
+}
+
+.schedule-day-btn.selected .schedule-day-num.campaign-underlined {
+  border-bottom-color: #fde68a;
+}
+
+.legend-campaign-underline {
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  border-bottom: 2.5px solid #0e7a6d;
+  border-radius: 2px;
+}
+
+/* Instant floating hover tooltip showing ad title on underlined dates */
+.schedule-day-btn.has-campaign[data-ad-tip]:hover::before,
+.schedule-day-btn.has-campaign[data-ad-tip]:focus-visible::before {
+  content: attr(data-ad-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: 210px;
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #0d2348;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 20px rgba(13, 35, 72, 0.24);
+  pointer-events: none;
+}
+
+/* Day Panel & Today's Schedule Campaign Progress Banner */
+.campaign-day-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.campaign-day-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #cce3de;
+  border-left: 4px solid #0e7a6d;
+  background: #effaf7;
+}
+
+.campaign-day-banner.phase-ongoing {
+  border-color: #c5dff8;
+  border-left-color: #2563eb;
+  background: #f0f7fe;
+}
+
+.campaign-day-banner.phase-end {
+  border-color: #f6d899;
+  border-left-color: #d97706;
+  background: #fff8eb;
+}
+
+.campaign-day-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.campaign-day-banner-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.campaign-banner-ad-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: #0d2348;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.campaign-day-banner-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0d2348;
+  word-break: break-word;
+}
+
+.campaign-banner-platform {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475467;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #d7e1ec;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+}
+
+.campaign-day-banner-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.campaign-day-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.campaign-phase-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  white-space: nowrap;
+}
+
+.campaign-phase-pill.phase-ongoing {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.campaign-phase-pill.phase-end {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.campaign-banner-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475467;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .schedule-mini-cal {
+    border-bottom-left-radius: 0;
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .campaign-day-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   Campaign Active Date Underlines, Hover Tooltip & Banners
+   ========================================================= */
+
+.schedule-split-card {
+  overflow: visible;
+}
+
+.schedule-mini-cal {
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+}
+
+.schedule-day-num.campaign-underlined {
+  padding-bottom: 1px;
+  border-bottom: 2.5px solid #0e7a6d;
+  font-weight: 700;
+}
+
+.schedule-day-btn.selected .schedule-day-num.campaign-underlined {
+  border-bottom-color: #fde68a;
+}
+
+.legend-campaign-underline {
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  border-bottom: 2.5px solid #0e7a6d;
+  border-radius: 2px;
+}
+
+/* Instant floating hover tooltip showing ad title on underlined dates */
+.schedule-day-btn.has-campaign[data-ad-tip]:hover::before,
+.schedule-day-btn.has-campaign[data-ad-tip]:focus-visible::before {
+  content: attr(data-ad-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: 210px;
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #0d2348;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 20px rgba(13, 35, 72, 0.24);
+  pointer-events: none;
+}
+
+/* Day Panel & Today's Schedule Campaign Progress Banner */
+.campaign-day-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.campaign-day-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid #cce3de;
+  border-left: 4px solid #0e7a6d;
+  background: #effaf7;
+}
+
+.campaign-day-banner.phase-ongoing {
+  border-color: #c5dff8;
+  border-left-color: #2563eb;
+  background: #f0f7fe;
+}
+
+.campaign-day-banner.phase-end {
+  border-color: #f6d899;
+  border-left-color: #d97706;
+  background: #fff8eb;
+}
+
+.campaign-day-banner-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.campaign-day-banner-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.campaign-banner-ad-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: #0d2348;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.campaign-day-banner-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0d2348;
+  word-break: break-word;
+}
+
+.campaign-banner-platform {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475467;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #d7e1ec;
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+}
+
+.campaign-day-banner-msg {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.campaign-day-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.campaign-phase-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  white-space: nowrap;
+}
+
+.campaign-phase-pill.phase-ongoing {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.campaign-phase-pill.phase-end {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.campaign-banner-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475467;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .schedule-mini-cal {
+    border-bottom-left-radius: 0;
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .campaign-day-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.portal-logout-btn {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.portal-logout-btn:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.portal-password-btn {
+  background: #fef9c3;
+  border: 1px solid #facc15;
+  color: #a16207;
+  font-weight: 700;
+}
+
+.portal-password-btn:hover:not(:disabled) {
+  background: #eab308;
+  border-color: #eab308;
+  color: #ffffff;
+}
+
+/* Admin Profile View / Edit Mode */
+.admin-profile-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-profile-readonly-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e6ebf2;
+}
+
+.admin-profile-readonly-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.admin-profile-readonly-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d2348;
+  word-break: break-word;
+}
+
+.admin-profile-masked {
+  letter-spacing: 0.2em;
+  font-size: 16px;
+  color: #475467;
+}
+
+.admin-profile-pw-toggle-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.admin-profile-pw-box {
+  padding: 14px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-profile-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.admin-profile-btn-row .btn {
+  padding: 11px 16px;
+  font-weight: 600;
+}
