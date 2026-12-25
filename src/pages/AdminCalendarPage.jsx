@@ -452,6 +452,11 @@ export default function AdminCalendarPage() {
           </div>
 
           <div className="schedule-task-title">{ev.title}</div>
+          {ev.concept && (
+            <div className="schedule-task-concept">
+              <span className="concept-label">Concept:</span> {ev.concept}
+            </div>
+          )}
         </button>
 
         <div className="schedule-task-controls">

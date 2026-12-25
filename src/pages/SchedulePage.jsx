@@ -15,6 +15,7 @@ import CampaignDayBanner from '../components/CampaignDayBanner';
 import CampaignModal from '../components/CampaignModal';
 import ConfirmModal from '../components/ConfirmModal';
 import EventModal from '../components/EventModal';
+import ExcelImportModal from '../components/ExcelImportModal';
 import {
   ArrowLeftIcon,
   CalendarIcon,
@@ -23,6 +24,7 @@ import {
   ExternalLinkIcon,
   PlusIcon,
   TrashIcon,
+  UploadIcon,
 } from '../components/Icons';
 import {
   CAMPAIGN_STATUSES,
@@ -104,6 +106,7 @@ export default function SchedulePage({ onNotify, embedded = false }) {
   const [selectedDate, setSelectedDate] = useState(() => getTodayStr());
 
   const [eventModalState, setEventModalState] = useState(null);
+  const [excelImportOpen, setExcelImportOpen] = useState(false);
   const [pendingDeleteEvent, setPendingDeleteEvent] = useState(null);
   const [deletingEvent, setDeletingEvent] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
@@ -294,6 +297,22 @@ export default function SchedulePage({ onNotify, embedded = false }) {
       onNotify?.('Task added', 'success');
     }
     setEventModalState(null);
+  }
+
+  function handleExcelImported(result, skippedCount = 0) {
+    const createdEvents = Array.isArray(result?.events) ? result.events : [];
+    if (createdEvents.length > 0) {
+      setEvents((prev) => sortEvents([...prev, ...createdEvents]));
+      setSelectedDate(createdEvents[0].date);
+    }
+    setExcelImportOpen(false);
+    const count = result?.insertedCount ?? createdEvents.length;
+    const skippedNote =
+      skippedCount > 0 ? ` (${skippedCount} skipped)` : '';
+    onNotify?.(
+      `Imported ${count} ${count === 1 ? 'event' : 'events'}${skippedNote}`,
+      'success'
+    );
   }
 
   async function handleDeleteFromModal(eventId) {
@@ -633,14 +652,24 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                       )}
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn btn-primary schedule-add-btn"
-                    onClick={() => openAddEvent(selectedDate)}
-                  >
-                    <PlusIcon size={14} />
-                    Add
-                  </button>
+                  <div className="schedule-header-actions">
+                    <button
+                      type="button"
+                      className="btn btn-excel schedule-add-btn"
+                      onClick={() => setExcelImportOpen(true)}
+                    >
+                      <UploadIcon size={14} />
+                      Upload Excel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary schedule-add-btn"
+                      onClick={() => openAddEvent(selectedDate)}
+                    >
+                      <PlusIcon size={14} />
+                      Add Event
+                    </button>
+                  </div>
                 </div>
 
                 <div className="schedule-day-divider" />
@@ -732,6 +761,13 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                               {ev.title}
                             </div>
 
+                            {ev.concept && (
+                              <div className="schedule-task-concept">
+                                <span className="concept-label">Concept:</span>{' '}
+                                {ev.concept}
+                              </div>
+                            )}
+
                             {ev.notes && (
                               <div className="schedule-task-notes">
                                 {ev.notes}
@@ -809,14 +845,24 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                       {filteredListEvents.length} of {events.length} shown
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={openAddTaskFromList}
-                  >
-                    <PlusIcon size={15} />
-                    Add Task
-                  </button>
+                  <div className="schedule-header-actions">
+                    <button
+                      type="button"
+                      className="btn btn-excel"
+                      onClick={() => setExcelImportOpen(true)}
+                    >
+                      <UploadIcon size={15} />
+                      Upload Excel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={openAddTaskFromList}
+                    >
+                      <PlusIcon size={15} />
+                      Add Event
+                    </button>
+                  </div>
                 </div>
 
                 <div className="tasks-filters-stack">
@@ -935,6 +981,12 @@ export default function SchedulePage({ onNotify, embedded = false }) {
                             )}
                           </div>
                           <div className="task-row-title">{ev.title}</div>
+                          {ev.concept && (
+                            <div className="task-row-concept">
+                              <span className="concept-label">Concept:</span>{' '}
+                              {ev.concept}
+                            </div>
+                          )}
                           {ev.notes && (
                             <div className="task-row-notes">{ev.notes}</div>
                           )}
@@ -1174,6 +1226,14 @@ export default function SchedulePage({ onNotify, embedded = false }) {
           onDelete={handleDeleteFromModal}
           onAddAnother={(dateStr) => openAddEvent(dateStr)}
           onClose={() => setEventModalState(null)}
+        />
+      )}
+
+      {excelImportOpen && client && (
+        <ExcelImportModal
+          client={client}
+          onImported={handleExcelImported}
+          onClose={() => setExcelImportOpen(false)}
         />
       )}
 

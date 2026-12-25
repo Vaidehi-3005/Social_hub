@@ -59,6 +59,11 @@ export default function DayEventsModal({
                   )}
                 </div>
                 <div className="day-list-item-title">{ev.title}</div>
+                {ev.concept && (
+                  <div className="day-list-item-concept">
+                    <span className="concept-label">Concept:</span> {ev.concept}
+                  </div>
+                )}
               </div>
               <span className="status-badge">
                 <span className={`status-dot ${ev.status}`} />

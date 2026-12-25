@@ -28,7 +28,7 @@ export default function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`modal-panel ${size === 'sm' ? 'sm' : ''}`}>
+      <div className={`modal-panel ${size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : ''}`}>
         <div className="modal-header">
           <h2>{title}</h2>
           <button
