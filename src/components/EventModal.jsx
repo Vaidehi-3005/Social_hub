@@ -55,6 +55,7 @@ export default function EventModal({
     type: initialEvent?.type || 'REEL',
     customName: initialEvent?.customName || '',
     title: initialEvent?.title || '',
+    concept: initialEvent?.concept || '',
     notes: initialEvent?.notes || '',
     link: initialEvent?.link || '',
     status: initialEvent?.status || 'NOT_STARTED',
@@ -99,6 +100,7 @@ export default function EventModal({
         type: values.type,
         customName: values.type === 'OTHER' ? values.customName.trim() : null,
         title: values.title.trim(),
+        concept: values.concept.trim() || null,
         notes: values.notes.trim() || null,
         link: values.link.trim() || null,
         status: values.status,
@@ -284,6 +286,20 @@ export default function EventModal({
               autoFocus
             />
             {fieldErrors.title && <span className="field-error">{fieldErrors.title}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="event-concept">
+              Concept
+            </label>
+            <input
+              id="event-concept"
+              type="text"
+              className="form-input"
+              placeholder="e.g. Hook, angle, or visual concept"
+              value={values.concept}
+              onChange={(e) => handleChange('concept', e.target.value)}
+            />
           </div>
 
           <div className="form-group">

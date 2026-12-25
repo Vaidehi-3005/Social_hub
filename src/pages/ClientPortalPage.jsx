@@ -745,6 +745,12 @@ export default function ClientPortalPage({ onNotify }) {
                           )}
                         </div>
                         <div className="schedule-task-title">{ev.title}</div>
+                        {ev.concept && (
+                          <div className="schedule-task-concept">
+                            <span className="concept-label">Concept:</span>{' '}
+                            {ev.concept}
+                          </div>
+                        )}
                         {ev.notes && (
                           <div className="schedule-task-notes">{ev.notes}</div>
                         )}
@@ -890,6 +896,12 @@ export default function ClientPortalPage({ onNotify }) {
                         )}
                       </div>
                       <div className="task-row-title">{ev.title}</div>
+                      {ev.concept && (
+                        <div className="task-row-concept">
+                          <span className="concept-label">Concept:</span>{' '}
+                          {ev.concept}
+                        </div>
+                      )}
                       {ev.notes && (
                         <div className="task-row-notes">{ev.notes}</div>
                       )}

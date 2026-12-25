@@ -36,6 +36,13 @@ export async function createEvent(clientId, payload) {
   return data;
 }
 
+export async function bulkCreateEvents(clientId, events) {
+  const { data } = await api.post(`/clients/${clientId}/events/bulk`, {
+    events,
+  });
+  return data;
+}
+
 export async function updateEvent(eventId, payload) {
   const { data } = await api.put(`/events/${eventId}`, payload);
   return data;

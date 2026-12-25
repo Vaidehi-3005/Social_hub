@@ -917,6 +917,12 @@ export default function ClientCalendarPage({ onNotify }) {
                             )}
                           </div>
                           <div className="task-row-title">{ev.title}</div>
+                          {ev.concept && (
+                            <div className="task-row-concept">
+                              <span className="concept-label">Concept:</span>{' '}
+                              {ev.concept}
+                            </div>
+                          )}
                           {ev.notes && (
                             <div className="task-row-notes">{ev.notes}</div>
                           )}
